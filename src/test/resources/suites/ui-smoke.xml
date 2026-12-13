@@ -1,0 +1,10 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="TestPilot ui-smoke" parallel="methods" thread-count="2" time-out="120000">
+  <listeners>
+    <listener class-name="com.testpilot.reporting.ScreenshotOnFailureListener"/>
+  </listeners>
+  <test name="UI smoke">
+    <groups><run><include name="smoke"/></run></groups>
+    <packages><package name="com.testpilot.ui"/></packages>
+  </test>
+</suite>
