@@ -1,0 +1,122 @@
+# TestPilot CI. Triggers: push, pull request, manual run, weekly schedule.
+# Secrets (all OPTIONAL; the public demo credentials are used when they are not set):
+#   API_USERNAME, API_PASSWORD  -> override RESTful Booker login used by API tests
+name: TestPilot CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Which suite to run"
+        type: choice
+        options: [smoke, regression]
+        default: smoke
+  schedule:
+    - cron: "0 3 * * 1"   # Mondays 03:00 UTC (scheduled runs only fire on the default branch)
+
+permissions:
+  contents: read
+
+env:
+  # Scheduled runs do the full regression; everything else runs the smoke suite unless chosen manually.
+  SUITE: ${{ github.event_name == 'schedule' && 'regression' || github.event.inputs.suite || 'smoke' }}
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Run API tests
+        run: mvn -B clean verify "-DsuiteXmlFile=src/test/resources/suites/api.xml"
+        env:
+          TESTPILOT_API_USERNAME: ${{ secrets.API_USERNAME }}
+          TESTPILOT_API_PASSWORD: ${{ secrets.API_PASSWORD }}
+      - name: Upload Allure results
+        if: always()          # keep evidence even when tests fail; the job itself still fails
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-api
+          path: target/allure-results
+          retention-days: 14
+          if-no-files-found: warn
+
+  ui-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Run UI tests (${{ env.SUITE }}, headless Chrome)
+        run: mvn -B clean verify "-DsuiteXmlFile=src/test/resources/suites/${{ env.SUITE }}.xml"
+        env:
+          TESTPILOT_BROWSER: chrome
+          TESTPILOT_HEADLESS: "true"
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-ui
+          path: target/allure-results
+          retention-days: 14
+          if-no-files-found: warn
+
+  report:
+    needs: [api-tests, ui-tests]
+    if: always()              # build the report even if a test job failed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Download all Allure results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          merge-multiple: true
+          path: target/allure-results
+      - name: Generate Allure report
+        run: mvn -B allure:report
+      - name: Upload HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: target/site/allure-maven-plugin
+          retention-days: 14
+      - name: Package for GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: target/site/allure-maven-plugin
+
+  publish-report:
+    # Needs one-time setup: repository Settings -> Pages -> Source: "GitHub Actions".
+    # continue-on-error so a not-yet-configured Pages site never turns the build red.
+    needs: report
+    if: github.ref == 'refs/heads/main' && !cancelled()
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

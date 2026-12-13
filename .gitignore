@@ -1,0 +1,13 @@
+target/
+allure-results/
+allure-report/
+.allure/
+/screenshots/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
+# Never commit credentials
+.env
+src/main/resources/config/*-local.properties
