@@ -86,3 +86,10 @@ _Last updated: 2026-12-12_
 - test-documentation/: TestPlan.md, TestCases.md + test-cases.csv (33 cases, ALL "Not executed" manually; each maps to an automated test),
   ExploratoryTesting.md (3 charters; observations NOT invented, user must perform sessions 1 and 3), defects/BUG-REPORT-TEMPLATE.md.
 - Allure local report (user, 2026-12-13): `mvn allure:serve` worked; smoke run = 9 cases, 100% passed.
+
+## CI — FIRST REAL RUN on GitHub (2026-12-13, user's repo https://github.com/Agrim-07/TESTPILOT)
+- Workflow "TestPilot CI" run #1 on push to main: api-tests, ui-tests (headless Chrome), report: PASSED. Total 1m40s. 4 artifacts.
+- publish-report failed first (GitHub Pages not enabled), user set Pages source = GitHub Actions, re-ran: PASSED.
+- Public Allure report live: https://agrim-07.github.io/TESTPILOT/ (26 unique test cases, 100% passed: 23 API + 3 UI smoke).
+- Change in progress: UI job now uses ui-smoke.xml / ui-regression.xml so API smoke tests are not run twice (done on a branch + pull request).
+- Full UI regression on CI not yet run.

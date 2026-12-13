@@ -60,7 +60,7 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Run UI tests (${{ env.SUITE }}, headless Chrome)
-        run: mvn -B clean verify "-DsuiteXmlFile=src/test/resources/suites/${{ env.SUITE }}.xml"
+        run: mvn -B clean verify "-DsuiteXmlFile=src/test/resources/suites/ui-${{ env.SUITE }}.xml"
         env:
           TESTPILOT_BROWSER: chrome
           TESTPILOT_HEADLESS: "true"
