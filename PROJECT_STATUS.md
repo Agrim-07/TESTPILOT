@@ -93,3 +93,9 @@ _Last updated: 2026-12-12_
 - Public Allure report live: https://agrim-07.github.io/TESTPILOT/ (26 unique test cases, 100% passed: 23 API + 3 UI smoke).
 - Change in progress: UI job now uses ui-smoke.xml / ui-regression.xml so API smoke tests are not run twice (done on a branch + pull request).
 - Full UI regression on CI not yet run.
+
+## CI full regression — REAL RESULT (GitHub Actions run #4, workflow_dispatch regression, 2026-12-13)
+- api-tests, ui-tests, report, publish-report all green; 1m41s; public Allure report shows 45 test cases, 100% passed (23 API + 22 UI).
+- Local (Windows, Edge) full regression also 45/45 earlier the same day. Branch + pull request + merge workflow completed (PR #1).
+- README written; screenshots are the user's real Allure/CI screenshots. Jira board screenshot intentionally NOT included (no Jira yet).
+- ci.yml: actions/setup-java bumped v4 -> v5 (deprecation warning); UNTESTED until the next run.
